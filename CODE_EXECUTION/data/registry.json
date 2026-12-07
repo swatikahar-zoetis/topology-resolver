@@ -1,0 +1,466 @@
+{
+  "registry_revision": 1,
+  "_note": "Domain vocabulary, not schema. Bump registry_revision on every change; it never changes schema_version. Producers may only emit registered fact, id and attr keys and vocabulary values; consumers treat unknown values as UNKNOWN/OTHER. Add entries by minor version; never change a key's type or meaning (add a new key).",
+  "vocab": {
+    "source": [
+      "LOGICMONITOR",
+      "DYNATRACE",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "symptom": [
+      "HOST_UNREACHABLE",
+      "UNMAPPED"
+    ],
+    "symptom_category": [
+      "AVAILABILITY",
+      "CAPACITY",
+      "PERFORMANCE",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "resource_type": [
+      "VM",
+      "PHYSICAL",
+      "CLOUD_INSTANCE",
+      "NETWORK_DEVICE",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "platform": [
+      "BAREMETAL",
+      "VMWARE",
+      "HYPERV",
+      "AWS",
+      "AZURE",
+      "GCP",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "os_family": [
+      "LINUX",
+      "WINDOWS",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "topology_role": [
+      "SELF",
+      "HYPERVISOR_HOST",
+      "CLUSTER",
+      "DATASTORE",
+      "NETWORK",
+      "COLLECTOR",
+      "UPSTREAM",
+      "DOWNSTREAM",
+      "APPLICATION",
+      "OTHER"
+    ],
+    "classification": [
+      "FALSE_ALERT",
+      "POSSIBLE_OS_HANG",
+      "GENUINE_NODE_DOWN",
+      "POSSIBLE_NETWORK_ISSUE",
+      "HYPERVISOR_ISSUE",
+      "GENUINE_HARDWARE_ISSUE",
+      "VIRTUALIZATION_LAYER_EVENT",
+      "PLANNED_CHANGE_SUSPECTED",
+      "PENDING_ENGINEER_ACTION",
+      "TEMPORARY_HIGH_CPU_OR_PING_LOSS",
+      "SERVER_PROBABLY_REBOOTED",
+      "LOGIN_ISSUE_FIXED_BY_SSSD_RESTART",
+      "LOGIN_STILL_NOT_POSSIBLE",
+      "SERVER_NOT_RESPONDING"
+    ],
+    "cause_category": [
+      "RESOURCE_EXHAUSTION",
+      "HARDWARE",
+      "NETWORK",
+      "HYPERVISOR",
+      "CHANGE",
+      "OS_SOFTWARE",
+      "STORAGE",
+      "MONITORING",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "handoff_reason": [
+      "ALREADY_DIAGNOSED",
+      "TICKET_INELIGIBLE",
+      "TICKET_NOT_FOUND",
+      "RUN_IN_PROGRESS",
+      "SOURCE_UNSUPPORTED",
+      "ALERT_DETAILS_MISSING",
+      "CI_UNRESOLVED",
+      "CI_AMBIGUOUS",
+      "CI_INACTIVE",
+      "PROFILE_CONFLICT",
+      "PROFILE_UNKNOWN",
+      "SYMPTOM_OUT_OF_SCOPE",
+      "DUPLICATE_INCIDENT",
+      "NO_SOP",
+      "SCHEMA_VIOLATION",
+      "BUDGET_EXCEEDED",
+      "UPDATE_FAILED",
+      "INTERNAL_ERROR"
+    ],
+    "collector": [
+      "itops_diag_logicmonitor_tool",
+      "itops_diag_dynatrace_tool",
+      "itops_diag_vmware_tool",
+      "itops_diag_itsm_history_tool",
+      "itops_diag_remote_exec_tool",
+      "itops_diag_network_check_tool",
+      "itops_diag_xcc_tool",
+      "itops_diag_log_search_tool",
+      "itops_diag_hpc_scheduler_tool",
+      "case",
+      "engineer_input"
+    ]
+  },
+  "silent_handoffs": [
+    "ALREADY_DIAGNOSED",
+    "TICKET_INELIGIBLE",
+    "TICKET_NOT_FOUND",
+    "RUN_IN_PROGRESS"
+  ],
+  "ids": {
+    "hostname": "Short hostname",
+    "fqdn": "Fully qualified name",
+    "lm_device_id": "LogicMonitor device id",
+    "dt_entity_id": "Dynatrace entity id (HOST-...)",
+    "vcenter": "vCenter name (key in the vCenter endpoint map)",
+    "vm_moref": "VM managed object reference",
+    "vm_uuid": "VM instance UUID",
+    "bmc_address": "Lenovo XCC / BMC address",
+    "serial_number": "Hardware serial",
+    "cloud_provider": "AWS, AZURE or GCP",
+    "cloud_account": "Account / subscription / project",
+    "cloud_region": "Cloud region",
+    "cloud_instance_id": "Cloud instance id"
+  },
+  "attrs": {
+    "os_name": "OS name",
+    "os_version": "OS version",
+    "cpu_count": "CPU count",
+    "memory_gb": "Memory in GB",
+    "location": "Site / datacentre",
+    "business_service": "Business service"
+  },
+  "facts": {
+    "ssh.reachable": {
+      "type": "boolean",
+      "description": "SSH connection and login succeeded"
+    },
+    "ssh.error": {
+      "type": "string",
+      "description": "Error text from the SSH probe"
+    },
+    "ssh.reachable_after_sssd_restart": {
+      "type": "boolean",
+      "description": "SSH worked after the sssd restart"
+    },
+    "dns.resolves": {
+      "type": "boolean",
+      "description": "Hostname resolves"
+    },
+    "dns.resolved_ip": {
+      "type": "string",
+      "description": "Resolved IP"
+    },
+    "dns.matches_cmdb_ip": {
+      "type": "boolean",
+      "description": "Resolved IP equals the CMDB IP"
+    },
+    "net.ping_ok": {
+      "type": "boolean",
+      "description": "Ping reachable"
+    },
+    "net.ping_loss_pct": {
+      "type": "number",
+      "description": "Ping packet loss",
+      "unit": "percent"
+    },
+    "net.neighbours_healthy": {
+      "type": "boolean",
+      "description": "Nodes on the same switch are healthy"
+    },
+    "monitor.collector.peer_down_count": {
+      "type": "integer",
+      "description": "Other devices on the same collector alerting for availability"
+    },
+    "monitor.last_data_at": {
+      "type": "timestamp",
+      "description": "Last data point received by monitoring"
+    },
+    "xcc.power_state": {
+      "type": "enum",
+      "description": "Power state from XCC",
+      "allowed": [
+        "On",
+        "Off",
+        "Unknown"
+      ]
+    },
+    "xcc.health": {
+      "type": "enum",
+      "description": "Overall health from XCC",
+      "allowed": [
+        "OK",
+        "Warning",
+        "Critical",
+        "Unknown"
+      ]
+    },
+    "xcc.last_reboot_time": {
+      "type": "timestamp",
+      "description": "Last reboot time from XCC"
+    },
+    "xcc.event.power_loss": {
+      "type": "boolean",
+      "description": "XCC power-loss event in window"
+    },
+    "xcc.event.psu_fault": {
+      "type": "boolean",
+      "description": "XCC PSU fault in window"
+    },
+    "xcc.event.thermal": {
+      "type": "boolean",
+      "description": "XCC thermal event in window"
+    },
+    "xcc.event.hardware_fault": {
+      "type": "boolean",
+      "description": "XCC hardware fault in window"
+    },
+    "xcc.event.os_shutdown_or_reset": {
+      "type": "boolean",
+      "description": "XCC OS shutdown or reset in window"
+    },
+    "xcc.event.boot_failure": {
+      "type": "boolean",
+      "description": "XCC boot failure in window"
+    },
+    "console.captured": {
+      "type": "boolean",
+      "description": "Console text captured"
+    },
+    "console.frozen": {
+      "type": "boolean",
+      "description": "Console shows hung-task or lockup messages"
+    },
+    "console.kernel_panic": {
+      "type": "boolean",
+      "description": "Console shows a kernel panic or Oops"
+    },
+    "console.boot_error": {
+      "type": "boolean",
+      "description": "Console shows a boot error"
+    },
+    "console.login_ok": {
+      "type": "boolean",
+      "description": "Engineer logged in from the console"
+    },
+    "vm.in_inventory": {
+      "type": "boolean",
+      "description": "VM found in vCenter"
+    },
+    "vm.power_state": {
+      "type": "enum",
+      "description": "VM power state",
+      "allowed": [
+        "poweredOn",
+        "poweredOff",
+        "suspended"
+      ]
+    },
+    "vm.tools_heartbeat": {
+      "type": "enum",
+      "description": "VMware Tools heartbeat",
+      "allowed": [
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ]
+    },
+    "vm.host_name": {
+      "type": "string",
+      "description": "Current ESXi host"
+    },
+    "vm.event.powered_off_or_reset": {
+      "type": "boolean",
+      "description": "VM powered off or reset in window"
+    },
+    "vm.event.initiated_by": {
+      "type": "string",
+      "description": "Who or what initiated the VM event"
+    },
+    "vm.event.ha_restart": {
+      "type": "boolean",
+      "description": "vSphere HA restarted the VM in window"
+    },
+    "vm.event.user_initiated": {
+      "type": "boolean",
+      "description": "VM event initiated by a user"
+    },
+    "host.connection_state": {
+      "type": "enum",
+      "description": "ESXi host connection state",
+      "allowed": [
+        "connected",
+        "disconnected",
+        "notResponding"
+      ]
+    },
+    "host.affected_vm_count": {
+      "type": "integer",
+      "description": "VMs affected on the host"
+    },
+    "datastore.all_accessible": {
+      "type": "boolean",
+      "description": "All VM datastores accessible"
+    },
+    "change.ci.in_progress": {
+      "type": "boolean",
+      "description": "A change on the CI was being implemented in window"
+    },
+    "change.ci.ids": {
+      "type": "string_list",
+      "description": "Change numbers on the CI"
+    },
+    "ci.is_virtual": {
+      "type": "boolean",
+      "description": "CMDB says the CI is virtual"
+    },
+    "os.cpu_util_pct": {
+      "type": "number",
+      "description": "CPU utilisation",
+      "unit": "percent"
+    },
+    "os.load_avg_1m": {
+      "type": "number",
+      "description": "1-minute load average"
+    },
+    "os.mem_used_pct": {
+      "type": "number",
+      "description": "Memory used",
+      "unit": "percent"
+    },
+    "os.mem_trend": {
+      "type": "enum",
+      "description": "Memory trend before the alert",
+      "allowed": [
+        "rising",
+        "flat",
+        "falling"
+      ]
+    },
+    "os.fs_max_used_pct": {
+      "type": "number",
+      "description": "Highest filesystem usage",
+      "unit": "percent"
+    },
+    "os.uptime_hours": {
+      "type": "number",
+      "description": "Uptime from the node",
+      "unit": "hours"
+    },
+    "os.uptime_hours_lm": {
+      "type": "number",
+      "description": "Uptime from monitoring",
+      "unit": "hours"
+    },
+    "os.last_boot_time": {
+      "type": "timestamp",
+      "description": "Last boot time"
+    },
+    "os.reboots_7d": {
+      "type": "integer",
+      "description": "Reboots in the last 7 days"
+    },
+    "os.sar_available": {
+      "type": "boolean",
+      "description": "sysstat history available"
+    },
+    "os.vmcore_present": {
+      "type": "boolean",
+      "description": "Crash dump present"
+    },
+    "os.cpu_high_since": {
+      "type": "timestamp",
+      "description": "CPU high since"
+    },
+    "os.cpu_peak_pct": {
+      "type": "number",
+      "description": "Peak CPU",
+      "unit": "percent"
+    },
+    "os.top_cpu_process": {
+      "type": "string",
+      "description": "Top CPU process"
+    },
+    "hpc.jobs_in_window": {
+      "type": "string_list",
+      "description": "Scheduler jobs on the node in window"
+    },
+    "hpc.job_over_mem_request": {
+      "type": "boolean",
+      "description": "A job exceeded its memory request"
+    },
+    "hpc.job_over_cpu_request": {
+      "type": "boolean",
+      "description": "A job exceeded its CPU request"
+    },
+    "log.os.last_line_at": {
+      "type": "timestamp",
+      "description": "Last OS log line before the outage"
+    },
+    "log.os.lines_in_window": {
+      "type": "integer",
+      "description": "OS log lines in window"
+    },
+    "log.sig.oom": {
+      "type": "boolean",
+      "description": "OOM-killer activity"
+    },
+    "log.sig.kernel_panic": {
+      "type": "boolean",
+      "description": "Kernel panic or Oops in logs"
+    },
+    "log.sig.storage_hang": {
+      "type": "boolean",
+      "description": "Hung-task or storage-hang messages"
+    },
+    "log.sig.hw_error": {
+      "type": "boolean",
+      "description": "Machine-check or ECC errors"
+    },
+    "log.sig.io_error": {
+      "type": "boolean",
+      "description": "Disk or filesystem I/O errors"
+    },
+    "log.sig.thermal": {
+      "type": "boolean",
+      "description": "Thermal throttling"
+    },
+    "log.sig.orderly_shutdown": {
+      "type": "boolean",
+      "description": "Orderly shutdown sequence"
+    },
+    "log.sig.link_down": {
+      "type": "boolean",
+      "description": "Network link down"
+    },
+    "log.sig.abrupt_stop": {
+      "type": "boolean",
+      "description": "Logs stop abruptly with no shutdown messages"
+    },
+    "log.sig.sssd_failure": {
+      "type": "boolean",
+      "description": "sssd failures"
+    },
+    "sssd.restarted_at": {
+      "type": "timestamp",
+      "description": "When the engineer restarted sssd"
+    }
+  }
+}

@@ -1,0 +1,3724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "itops-diag/diagnostic_case/2.0",
+  "title": "diagnostic_case",
+  "description": "Envelope passed between all flow nodes; one section per step",
+  "x-contract-version": "2.0",
+  "$ref": "#/$defs/diagnostic_case",
+  "$defs": {
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable error code, e.g. COLLECTOR_TIMEOUT"
+        },
+        "message": {
+          "type": "string",
+          "description": "Masked message, no secrets"
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "A retry may succeed"
+        }
+      },
+      "additionalProperties": false
+    },
+    "incident_context": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "incident_number",
+        "sys_id",
+        "ticket",
+        "impacted_resource",
+        "reported_problem",
+        "assignment_group",
+        "category",
+        "priority",
+        "timestamps",
+        "monitoring_source",
+        "alert_detail",
+        "description",
+        "work_notes",
+        "parsing",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "incident_number": {
+          "type": "string",
+          "pattern": "^INC\\d{7,10}$",
+          "description": "ServiceNow incident number"
+        },
+        "sys_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "ServiceNow sys_id"
+        },
+        "ticket": {
+          "type": "object",
+          "required": [
+            "state",
+            "contact_type",
+            "opened_by",
+            "parent_incident",
+            "major_incident"
+          ],
+          "properties": {
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Incident state"
+            },
+            "contact_type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "e.g. Monitoring"
+            },
+            "opened_by": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Opening user (integration user for alerts)"
+            },
+            "parent_incident": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Parent incident number"
+            },
+            "major_incident": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Major incident flag"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Ticket attributes used for eligibility, tracks and duplicates"
+        },
+        "impacted_resource": {
+          "type": "object",
+          "required": [
+            "hostname",
+            "fqdn",
+            "ip_address",
+            "ci_name",
+            "ci_sys_id"
+          ],
+          "properties": {
+            "hostname": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Short hostname, lower case"
+            },
+            "fqdn": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "FQDN, lower case"
+            },
+            "ip_address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Primary IP"
+            },
+            "ci_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "CI name on the ticket (may be wrong or empty)"
+            },
+            "ci_sys_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "CI sys_id on the ticket"
+            }
+          },
+          "additionalProperties": false,
+          "description": "What the incident says is affected"
+        },
+        "reported_problem": {
+          "type": "object",
+          "required": [
+            "short_description",
+            "summary"
+          ],
+          "properties": {
+            "short_description": {
+              "type": "string",
+              "description": "Incident short description (masked)"
+            },
+            "summary": {
+              "type": "string",
+              "description": "One-line statement of the problem"
+            }
+          },
+          "additionalProperties": false,
+          "description": "What problem has been reported"
+        },
+        "assignment_group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Assignment group / queue"
+        },
+        "category": {
+          "type": "object",
+          "required": [
+            "category",
+            "subcategory"
+          ],
+          "properties": {
+            "category": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Category"
+            },
+            "subcategory": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Subcategory"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Ticket category"
+        },
+        "priority": {
+          "type": "object",
+          "required": [
+            "priority",
+            "severity"
+          ],
+          "properties": {
+            "priority": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ServiceNow priority (1-5)"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "CRITICAL",
+                "ERROR",
+                "WARNING",
+                "INFO",
+                "UNKNOWN"
+              ],
+              "description": "Alert severity, normalised"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Priority and severity"
+        },
+        "timestamps": {
+          "type": "object",
+          "required": [
+            "opened_at",
+            "alert_started_at",
+            "alert_cleared_at"
+          ],
+          "properties": {
+            "opened_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Incident opened (UTC)"
+            },
+            "alert_started_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Alert start (UTC)"
+            },
+            "alert_cleared_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Alert cleared (UTC)"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Incident and alert timestamps"
+        },
+        "monitoring_source": {
+          "type": "object",
+          "required": [
+            "source",
+            "alert_id",
+            "alert_state",
+            "alert_type",
+            "monitoring_id"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Source system; value from registry.vocab.source"
+            },
+            "alert_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "LM alert id or DT problem id"
+            },
+            "alert_state": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "CLEARED",
+                "ACKED",
+                "UNKNOWN"
+              ],
+              "description": "Current alert state"
+            },
+            "alert_type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "LM datasource / DT problem type"
+            },
+            "monitoring_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "LM device id or DT entity id"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Alert or monitoring source"
+        },
+        "alert_detail": {
+          "type": "object",
+          "required": [
+            "datasource",
+            "instance",
+            "datapoint",
+            "value",
+            "threshold",
+            "message"
+          ],
+          "properties": {
+            "datasource": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Datasource / metric group"
+            },
+            "instance": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Instance, e.g. volume or interface"
+            },
+            "datapoint": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Datapoint"
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Triggering value"
+            },
+            "threshold": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Threshold expression"
+            },
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Alert message (masked)"
+            }
+          },
+          "additionalProperties": false,
+          "description": "What triggered the alert; inputs to symptom rules"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Incident description, masked (raw text stays in tool logs)"
+        },
+        "work_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "by",
+              "text"
+            ],
+            "properties": {
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time"
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Author"
+              },
+              "text": {
+                "type": "string",
+                "description": "Note text, masked"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Most recent work notes, masked, max 20"
+        },
+        "parsing": {
+          "type": "object",
+          "required": [
+            "template_id",
+            "status",
+            "host_mismatch"
+          ],
+          "properties": {
+            "template_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Matched description template"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "FULL",
+                "PARTIAL",
+                "NO_MATCH",
+                "NOT_ATTEMPTED"
+              ],
+              "description": "Parse outcome"
+            },
+            "host_mismatch": {
+              "type": "boolean",
+              "description": "Parsed host differs from monitoring API host"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Audit of the description parsing"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 1: what has been reported"
+    },
+    "topology_node": {
+      "type": "object",
+      "required": [
+        "role",
+        "name",
+        "sys_id",
+        "ids"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Role; value from registry.vocab.topology_role"
+        },
+        "name": {
+          "type": "string",
+          "description": "Node name"
+        },
+        "sys_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CMDB sys_id if known"
+        },
+        "ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "Platform ids, e.g. moref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "ci",
+        "profile",
+        "ips",
+        "ids",
+        "topology",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "ci": {
+          "type": "object",
+          "required": [
+            "resolution",
+            "method",
+            "score",
+            "sys_id",
+            "name",
+            "class",
+            "operational_status",
+            "ticket_ci_agrees",
+            "candidates"
+          ],
+          "properties": {
+            "resolution": {
+              "type": "string",
+              "enum": [
+                "RESOLVED",
+                "RESOLVED_LOW_CONFIDENCE",
+                "AMBIGUOUS",
+                "UNRESOLVED"
+              ],
+              "description": "CI resolution outcome"
+            },
+            "method": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Method that produced the selection"
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Score 0-100"
+            },
+            "sys_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Selected CI sys_id"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Selected CI name"
+            },
+            "class": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "CMDB class"
+            },
+            "operational_status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Operational status"
+            },
+            "ticket_ci_agrees": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Selected CI equals the CI on the ticket (null if ticket has none)"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "sys_id",
+                  "name",
+                  "score",
+                  "methods"
+                ],
+                "properties": {
+                  "sys_id": {
+                    "type": "string",
+                    "description": "sys_id"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name"
+                  },
+                  "score": {
+                    "type": "integer",
+                    "description": "Score"
+                  },
+                  "methods": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "description": "Method"
+                    },
+                    "description": "Methods that matched"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "All candidates, sorted by score desc then name"
+            }
+          },
+          "additionalProperties": false,
+          "description": "CMDB CI resolution"
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "resource_type",
+            "platform",
+            "os_family",
+            "is_virtual",
+            "environment",
+            "criticality",
+            "routing_ready",
+            "conflicts",
+            "sources",
+            "attrs"
+          ],
+          "properties": {
+            "resource_type": {
+              "type": "string",
+              "description": "Value from registry.vocab.resource_type"
+            },
+            "platform": {
+              "type": "string",
+              "description": "Value from registry.vocab.platform"
+            },
+            "os_family": {
+              "type": "string",
+              "description": "Value from registry.vocab.os_family"
+            },
+            "is_virtual": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "CMDB 'Is Virtual'"
+            },
+            "environment": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "PROD / NONPROD / ..."
+            },
+            "criticality": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Business criticality"
+            },
+            "routing_ready": {
+              "type": "boolean",
+              "description": "Type, platform and OS known and not conflicting"
+            },
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Attribute"
+              },
+              "description": "Routing attributes whose sources disagree"
+            },
+            "sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Attribute -> winning source (CMDB, MONITORING_API, PLATFORM_API)"
+            },
+            "attrs": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              },
+              "description": "Extra attributes; keys from registry.attrs"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Resource profile (routing attributes plus open attrs)"
+        },
+        "ips": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "IP"
+          },
+          "description": "IP addresses, sorted"
+        },
+        "ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "Platform and monitoring identifiers; keys from registry.ids"
+        },
+        "topology": {
+          "type": "object",
+          "required": [
+            "source",
+            "nodes",
+            "related_names"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "VCENTER_LIVE",
+                "CLOUD_API",
+                "CMDB",
+                "UNKNOWN"
+              ],
+              "description": "Where hosting information came from"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/topology_node"
+              },
+              "description": "SELF, host, cluster, datastores, network, collector, upstream and downstream, as a flat list"
+            },
+            "related_names": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Name"
+              },
+              "description": "Sorted names of SELF + hosting chain + upstream, for related-incident lookup"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Where it runs and what it depends on"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 2: what is affected and where it runs"
+    },
+    "triage": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "symptom",
+        "scope",
+        "gate",
+        "track",
+        "correlation",
+        "route_key",
+        "time_window",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "symptom": {
+          "type": "object",
+          "required": [
+            "code",
+            "variant",
+            "category",
+            "rule_id"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Value from registry.vocab.symptom"
+            },
+            "variant": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Sub-type used by SoP selection, e.g. PING_UNRESPONSIVE_HIGH_CPU"
+            },
+            "category": {
+              "type": "string",
+              "description": "Value from registry.vocab.symptom_category"
+            },
+            "rule_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Symptom rule that matched"
+            }
+          },
+          "additionalProperties": false,
+          "description": "What type of incident this is"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "in_scope",
+            "reason"
+          ],
+          "properties": {
+            "in_scope": {
+              "type": "boolean",
+              "description": "Covered by an onboarded SoP"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why not, if out of scope"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Scope decision"
+        },
+        "gate": {
+          "type": "object",
+          "required": [
+            "passed",
+            "failed_check",
+            "confidence_cap"
+          ],
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "CI and profile good enough to continue"
+            },
+            "failed_check": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "First failing check, e.g. CI_AMBIGUOUS"
+            },
+            "confidence_cap": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ],
+              "description": "Maximum downstream confidence from data quality"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Quality gate on Step 2"
+        },
+        "track": {
+          "type": "object",
+          "required": [
+            "mode",
+            "service_impact",
+            "impacted_service",
+            "rule_id"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "RESTORATION_AND_INVESTIGATION",
+                "INVESTIGATION_ONLY"
+              ],
+              "description": "RESTORATION_AND_INVESTIGATION when service is down"
+            },
+            "service_impact": {
+              "type": "string",
+              "enum": [
+                "DOWN",
+                "DEGRADED",
+                "NONE",
+                "UNKNOWN"
+              ],
+              "description": "Service impact"
+            },
+            "impacted_service": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Business service affected"
+            },
+            "rule_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Track rule that matched"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Which tracks run"
+        },
+        "correlation": {
+          "type": "object",
+          "required": [
+            "role",
+            "duplicate_of",
+            "related"
+          ],
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "PRIMARY",
+                "DUPLICATE",
+                "RELATED",
+                "INDEPENDENT"
+              ],
+              "description": "Relation to other open incidents"
+            },
+            "duplicate_of": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Primary incident if DUPLICATE"
+            },
+            "related": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "number",
+                  "relation"
+                ],
+                "properties": {
+                  "number": {
+                    "type": "string",
+                    "description": "Incident"
+                  },
+                  "relation": {
+                    "type": "string",
+                    "description": "SAME_CI, SAME_HOST, SAME_SERVICE ..."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "Related open incidents"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Duplicate / related incidents"
+        },
+        "route_key": {
+          "type": "string",
+          "description": "platform|resource_type|os_family|symptom"
+        },
+        "time_window": {
+          "type": "object",
+          "required": [
+            "start",
+            "end",
+            "anchor",
+            "anchor_source"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Window start"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Window end, never in the future"
+            },
+            "anchor": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Anchor time"
+            },
+            "anchor_source": {
+              "type": "string",
+              "enum": [
+                "ALERT_API_START",
+                "DESCRIPTION_START",
+                "TICKET_OPENED_AT"
+              ],
+              "description": "What the anchor was taken from"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Authoritative diagnostic window for all later steps"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 3: what type of incident and resource, and which tracks"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "sop",
+        "mode",
+        "budgets",
+        "checks",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "sop": {
+          "type": "object",
+          "required": [
+            "sop_id",
+            "version",
+            "doc_version",
+            "doc_status",
+            "title",
+            "hash"
+          ],
+          "properties": {
+            "sop_id": {
+              "type": "string",
+              "description": "SoP id"
+            },
+            "version": {
+              "type": "string",
+              "description": "SoP JSON version"
+            },
+            "doc_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Source document version"
+            },
+            "doc_status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "APPROVED / PENDING_APPROVAL"
+            },
+            "title": {
+              "type": "string",
+              "description": "SoP title"
+            },
+            "hash": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Hash of the SoP JSON used, for reproducibility"
+            }
+          },
+          "additionalProperties": false,
+          "description": "SoP selected. The SoP JSON itself stays in config, not in the case"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "RESTORATION_AND_INVESTIGATION",
+            "INVESTIGATION_ONLY"
+          ],
+          "description": "Copied from triage.track.mode"
+        },
+        "budgets": {
+          "type": "object",
+          "required": [
+            "restoration_s",
+            "rca_s"
+          ],
+          "properties": {
+            "restoration_s": {
+              "type": "integer",
+              "description": "Restoration phase budget"
+            },
+            "rca_s": {
+              "type": "integer",
+              "description": "RCA phase budget"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Time budgets"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check_id",
+              "phase",
+              "sop_step",
+              "collector",
+              "operation",
+              "params",
+              "executor",
+              "on_node",
+              "proposed",
+              "timeout_s",
+              "status",
+              "skip_reason",
+              "evidence_id"
+            ],
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "description": "Check id from the SoP"
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "RESTORATION",
+                  "RCA"
+                ],
+                "description": "SoP phase"
+              },
+              "sop_step": {
+                "type": "string",
+                "description": "SoP step, e.g. 3a"
+              },
+              "collector": {
+                "type": "string",
+                "description": "Collector tool name, or 'engineer_input'"
+              },
+              "operation": {
+                "type": "string",
+                "description": "Collector operation"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Resolved parameters"
+              },
+              "executor": {
+                "type": "string",
+                "enum": [
+                  "AGENT",
+                  "ENGINEER"
+                ],
+                "description": "AGENT runs it; ENGINEER performs it and reports back"
+              },
+              "on_node": {
+                "type": "boolean",
+                "description": "Needs access to the node itself; deferred until reachable"
+              },
+              "proposed": {
+                "type": "boolean",
+                "description": "Not in the SoP document; proposed addition"
+              },
+              "timeout_s": {
+                "type": "integer",
+                "description": "Per-call timeout"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "DONE",
+                  "FAILED",
+                  "SKIPPED",
+                  "WAITING",
+                  "DEFERRED",
+                  "NOT_RUN"
+                ],
+                "description": "Execution status"
+              },
+              "skip_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "NOT_APPLICABLE, PARAM_MISSING:<p>, COLLECTOR_DISABLED, DEFERRED_UNTIL_NODE_REACHABLE ..."
+              },
+              "evidence_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidence result produced by this check"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Every SoP check in execution order; the orchestrator updates status in place"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 4: which SoP applies and what will be checked"
+    },
+    "evidence_result": {
+      "type": "object",
+      "required": [
+        "id",
+        "check_id",
+        "sop_step",
+        "phase",
+        "collector",
+        "operation",
+        "status",
+        "at",
+        "duration_ms",
+        "summary",
+        "facts",
+        "observations",
+        "refs",
+        "sop_branch",
+        "error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^E\\d{2,3}$",
+          "description": "E01, E02 ... in execution order"
+        },
+        "check_id": {
+          "type": "string",
+          "description": "Check executed"
+        },
+        "sop_step": {
+          "type": "string",
+          "description": "SoP step"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "RESTORATION",
+            "RCA"
+          ],
+          "description": "SoP phase"
+        },
+        "collector": {
+          "type": "string",
+          "description": "Collector tool"
+        },
+        "operation": {
+          "type": "string",
+          "description": "Operation"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "COLLECTED",
+            "EMPTY",
+            "FAILED",
+            "TIMEOUT",
+            "SKIPPED"
+          ],
+          "description": "Result status"
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When collected"
+        },
+        "duration_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Call duration"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-line masked summary, used in work notes"
+        },
+        "data_source": {
+          "type": "string",
+          "enum": [
+            "LIVE",
+            "MOCK",
+            "NONE"
+          ],
+          "description": "Origin of the collected evidence"
+        },
+        "fallback_reason": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "description": "Why mock evidence was used, if applicable"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean"
+              ]
+            }
+          },
+          "description": "Normalised facts reported by the collector; keys from registry.facts"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "ts",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^E\\d{2,3}\\.\\d+$",
+                "description": "E01.1, E01.2 ..."
+              },
+              "ts": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time of the line, if known"
+              },
+              "text": {
+                "type": "string",
+                "description": "Masked text"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Timestamped text lines (max 50, each max 500 chars). Keyword signatures search these; citations point at them"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Reference"
+          },
+          "description": "Source references: alert ids, change numbers, URLs"
+        },
+        "sop_branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The branch the SoP would take, e.g. 'SSH fails: go to Step 2'"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "results",
+        "facts",
+        "fact_origin",
+        "signatures",
+        "pending_engineer",
+        "gaps",
+        "progress",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_result"
+          },
+          "description": "One result per executed check, in execution order"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean"
+              ]
+            }
+          },
+          "description": "Merged facts, including facts set by keyword signatures"
+        },
+        "fact_origin": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Fact key -> evidence id that set it"
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "signature_id",
+              "fact",
+              "evidence",
+              "count"
+            ],
+            "properties": {
+              "signature_id": {
+                "type": "string",
+                "description": "Signature id from the SoP"
+              },
+              "fact": {
+                "type": "string",
+                "description": "Fact it set"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Observation id"
+                },
+                "description": "Observation ids that matched"
+              },
+              "count": {
+                "type": "integer",
+                "description": "Matching lines"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Keyword signatures that fired"
+        },
+        "pending_engineer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check_id",
+              "instruction",
+              "capture",
+              "requested_at",
+              "resolved_at"
+            ],
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "description": "Check id"
+              },
+              "instruction": {
+                "type": "string",
+                "description": "What the engineer should do"
+              },
+              "capture": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Work-note keyword -> 'fact=value' it records"
+              },
+              "requested_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "When requested"
+              },
+              "resolved_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "When the engineer reported back"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Checks waiting for an engineer"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check_id",
+              "reason"
+            ],
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "description": "Check id"
+              },
+              "reason": {
+                "type": "string",
+                "description": "FAILED, TIMEOUT, NOT_RUN, DEFERRED_UNTIL_NODE_REACHABLE ..."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Checks that gave no usable evidence"
+        },
+        "progress": {
+          "type": "object",
+          "required": [
+            "done",
+            "total",
+            "elapsed_s",
+            "stopped_by"
+          ],
+          "properties": {
+            "done": {
+              "type": "integer",
+              "description": "Checks completed"
+            },
+            "total": {
+              "type": "integer",
+              "description": "Checks planned and applicable"
+            },
+            "elapsed_s": {
+              "type": "number",
+              "description": "Elapsed seconds"
+            },
+            "stopped_by": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "ALL_DONE, BUDGET, WAITING_ENGINEER or null while running"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Progress of the collection loop"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 5: what every SoP source shows"
+    },
+    "restoration": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "state",
+        "classification",
+        "recommendations",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "NOT_ACTIVE",
+            "PENDING",
+            "RECOMMENDED",
+            "WAITING_ENGINEER",
+            "NONE_FOUND"
+          ],
+          "description": "NOT_ACTIVE when the track is off; NONE_FOUND when collection finished without a decision row"
+        },
+        "classification": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current classification; value from registry.vocab.classification"
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "row_id",
+              "sop_step",
+              "classification",
+              "action",
+              "type",
+              "requires_approval",
+              "executor",
+              "priority",
+              "evidence",
+              "supersedes",
+              "status",
+              "ticket_update",
+              "posted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^R\\d+$",
+                "description": "R1, R2 ..."
+              },
+              "row_id": {
+                "type": "string",
+                "description": "SoP decision row"
+              },
+              "sop_step": {
+                "type": "string",
+                "description": "SoP step"
+              },
+              "classification": {
+                "type": "string",
+                "description": "Classification of the row"
+              },
+              "action": {
+                "type": "string",
+                "description": "Advisory action text"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "VERIFY",
+                  "ESCALATE",
+                  "MANUAL",
+                  "REMEDIATE_MANUAL"
+                ],
+                "description": "Action type"
+              },
+              "requires_approval": {
+                "type": "boolean",
+                "description": "Approval needed before acting"
+              },
+              "executor": {
+                "type": "string",
+                "enum": [
+                  "AGENT",
+                  "ENGINEER"
+                ],
+                "description": "Who performs it"
+              },
+              "priority": {
+                "type": "integer",
+                "description": "Row priority; lower is more important"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Evidence id"
+                },
+                "description": "Evidence ids the row relied on"
+              },
+              "supersedes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Id"
+                },
+                "description": "Earlier recommendation ids replaced by this one"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "CURRENT",
+                  "SUPERSEDED"
+                ],
+                "description": "Whether this is the latest advice"
+              },
+              "ticket_update": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": true,
+                "description": "Suggested ticket change, e.g. assignment group. Recommended only; not applied in pass 1"
+              },
+              "posted": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "mode",
+                  "at",
+                  "ok"
+                ],
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "LIVE",
+                      "SHADOW"
+                    ],
+                    "description": "Write mode"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                    "description": "Posted at"
+                  },
+                  "ok": {
+                    "type": "boolean",
+                    "description": "Succeeded"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Restoration recommendations posted to ServiceNow, oldest first"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Restoration track: advice posted during collection"
+    },
+    "consolidated": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "problem_statement",
+        "timeline",
+        "hints",
+        "guidance",
+        "stats",
+        "llm_input_hash",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "problem_statement": {
+          "type": "object",
+          "required": [
+            "summary",
+            "symptom",
+            "resource",
+            "service",
+            "started_at",
+            "source",
+            "alert_id",
+            "track_mode"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "One-line problem statement"
+            },
+            "symptom": {
+              "type": "string",
+              "description": "Symptom code"
+            },
+            "resource": {
+              "type": "string",
+              "description": "Impacted resource name"
+            },
+            "service": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Impacted service"
+            },
+            "started_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Alert start"
+            },
+            "source": {
+              "type": "string",
+              "description": "Alert source"
+            },
+            "alert_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Alert id"
+            },
+            "track_mode": {
+              "type": "string",
+              "enum": [
+                "RESTORATION_AND_INVESTIGATION",
+                "INVESTIGATION_ONLY"
+              ],
+              "description": "Track mode"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Sent to the LLM with the evidence"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ts",
+              "evidence",
+              "source",
+              "event"
+            ],
+            "properties": {
+              "ts": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time"
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^E\\d{2,3}(\\.\\d+)?$",
+                "description": "Evidence or observation id; null for events from the incident itself"
+              },
+              "source": {
+                "type": "string",
+                "description": "Collector short name"
+              },
+              "event": {
+                "type": "string",
+                "description": "What happened"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Observations with timestamps, sorted by time"
+        },
+        "hints": {
+          "type": "object",
+          "required": [
+            "changes",
+            "related_incidents",
+            "vendor_root_cause"
+          ],
+          "properties": {
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Change"
+              },
+              "description": "Change numbers in the window"
+            },
+            "related_incidents": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Incident"
+              },
+              "description": "Related incident numbers"
+            },
+            "vendor_root_cause": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Monitoring vendor's own root-cause hint, informational"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Correlation hints"
+        },
+        "guidance": {
+          "type": "object",
+          "required": [
+            "correlation",
+            "confidence_rules",
+            "output_order"
+          ],
+          "properties": {
+            "correlation": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Rule"
+              },
+              "description": "SoP correlation guidance"
+            },
+            "confidence_rules": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "HIGH / MEDIUM / LOW definitions from the SoP"
+            },
+            "output_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Section"
+              },
+              "description": "SoP output order"
+            }
+          },
+          "additionalProperties": false,
+          "description": "SoP rules the LLM must follow"
+        },
+        "stats": {
+          "type": "object",
+          "required": [
+            "planned",
+            "collected",
+            "failed",
+            "gaps"
+          ],
+          "properties": {
+            "planned": {
+              "type": "integer",
+              "description": "Checks planned"
+            },
+            "collected": {
+              "type": "integer",
+              "description": "Checks with evidence"
+            },
+            "failed": {
+              "type": "integer",
+              "description": "Checks failed or timed out"
+            },
+            "gaps": {
+              "type": "integer",
+              "description": "Gaps"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Collection statistics"
+        },
+        "llm_input_hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Hash of the rca_input sent to the LLM"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 6: evidence consolidated for correlation"
+    },
+    "rca_output": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "classification",
+        "observed",
+        "root_cause",
+        "timeline",
+        "alternatives",
+        "contributing_factors",
+        "restoration_assessment",
+        "long_term_solution",
+        "recommendations",
+        "not_recommended",
+        "gaps",
+        "open_questions"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "description": "Echo of case_id"
+        },
+        "classification": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Final classification; value from the SoP's final_classifications"
+        },
+        "observed": {
+          "type": "string",
+          "description": "What was observed, in one or two sentences"
+        },
+        "root_cause": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "statement",
+            "category",
+            "confidence",
+            "basis",
+            "independent_sources"
+          ],
+          "properties": {
+            "statement": {
+              "type": "string",
+              "description": "Probable cause"
+            },
+            "category": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Value from registry.vocab.cause_category"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ],
+              "description": "Per SoP confidence rules"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^E\\d{2,3}(\\.\\d+)?$",
+                "description": "Id"
+              },
+              "description": "Evidence or observation ids relied on"
+            },
+            "independent_sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Source"
+              },
+              "description": "Distinct independent sources that agree"
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "evidence",
+              "meaning"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "string",
+                "description": "Evidence or observation id"
+              },
+              "meaning": {
+                "type": "string",
+                "description": "What it means"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Meaning of key timeline points"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "cause",
+              "verdict",
+              "why",
+              "evidence"
+            ],
+            "properties": {
+              "cause": {
+                "type": "string",
+                "description": "Alternative cause"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "RULED_OUT",
+                  "UNLIKELY",
+                  "POSSIBLE",
+                  "NOT_APPLICABLE"
+                ],
+                "description": "Verdict"
+              },
+              "why": {
+                "type": "string",
+                "description": "Reason"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Id"
+                },
+                "description": "Ids"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Alternatives considered"
+        },
+        "contributing_factors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Factor"
+          },
+          "description": "Contributing factors"
+        },
+        "restoration_assessment": {
+          "type": "object",
+          "required": [
+            "consistent",
+            "comment"
+          ],
+          "properties": {
+            "consistent": {
+              "type": "boolean",
+              "description": "Posted restoration advice is consistent with the evidence"
+            },
+            "comment": {
+              "type": "string",
+              "description": "Comment"
+            }
+          },
+          "additionalProperties": false
+        },
+        "long_term_solution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "type",
+              "owner_hint"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "Action"
+              },
+              "type": {
+                "type": "string",
+                "description": "PROCESS, MONITORING, CONFIG, CAPACITY, OTHER"
+              },
+              "owner_hint": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Suggested owner"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Long-term fixes"
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "reasoning",
+              "risk",
+              "needs_approval",
+              "executor"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "Action"
+              },
+              "reasoning": {
+                "type": "string",
+                "description": "Why"
+              },
+              "risk": {
+                "type": "string",
+                "description": "Risk"
+              },
+              "needs_approval": {
+                "type": "boolean",
+                "description": "Approval needed"
+              },
+              "executor": {
+                "type": "string",
+                "enum": [
+                  "AGENT",
+                  "ENGINEER"
+                ],
+                "description": "Who performs it"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Recommended actions with reasoning"
+        },
+        "not_recommended": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "reason"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "Action"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why not"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Actions deliberately not recommended"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Gap"
+          },
+          "description": "Data gaps and limits"
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Question"
+          },
+          "description": "What an engineer should confirm"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Agent output; same shape for the deterministic fallback"
+    },
+    "rca": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "source",
+        "validation",
+        "result",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "AGENT",
+            "FALLBACK"
+          ],
+          "description": "AGENT output validated; FALLBACK = deterministic summary because the agent was off or rejected"
+        },
+        "validation": {
+          "type": "object",
+          "required": [
+            "agent_called",
+            "valid",
+            "errors"
+          ],
+          "properties": {
+            "agent_called": {
+              "type": "boolean",
+              "description": "Agent was called"
+            },
+            "valid": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Output passed validation (null if not called)"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Error"
+              },
+              "description": "Validation errors, e.g. CITATIONS:E09"
+            }
+          },
+          "additionalProperties": false
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rca_output"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "RCA result"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 7: root cause, correlation and long-term solution"
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "status",
+        "tool",
+        "at",
+        "warnings",
+        "review_status",
+        "reviewer",
+        "reviewed_at",
+        "comment",
+        "corrected_cause",
+        "restoration_feedback",
+        "ext"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PARTIAL",
+            "SKIPPED",
+            "FAILED"
+          ],
+          "description": "OK complete; PARTIAL usable with gaps; SKIPPED not applicable; FAILED not usable"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Component that produced the section"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "When produced (UTC)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Warning code"
+          },
+          "description": "Non-fatal issue codes"
+        },
+        "review_status": {
+          "type": "string",
+          "enum": [
+            "PENDING_SME_REVIEW",
+            "ACCEPTED",
+            "REJECTED",
+            "MODIFIED",
+            "NEEDS_DETAIL",
+            "NOT_REVIEWED"
+          ],
+          "description": "SME review status"
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reviewer"
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "Review time"
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reviewer comment"
+        },
+        "corrected_cause": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SME's cause if rejected or modified"
+        },
+        "restoration_feedback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "USED",
+            "NOT_USED",
+            "WRONG",
+            null
+          ],
+          "description": "Was the restoration advice used"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Step 8: SME review"
+    },
+    "diagnostic_case": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "case_id",
+        "created_at",
+        "config_version",
+        "shadow_mode",
+        "trigger",
+        "status",
+        "incident_context",
+        "resource",
+        "triage",
+        "plan",
+        "evidence",
+        "restoration",
+        "consolidated",
+        "rca",
+        "review",
+        "writes",
+        "trace",
+        "ext"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "Contract version MAJOR.MINOR"
+        },
+        "case_id": {
+          "type": "string",
+          "description": "UUID"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+          "description": "Created (UTC)"
+        },
+        "config_version": {
+          "type": "string",
+          "description": "Config bundle version"
+        },
+        "shadow_mode": {
+          "type": "boolean",
+          "description": "No ServiceNow writes when true"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "servicenow_br",
+            "poll",
+            "manual",
+            "replay",
+            "resume"
+          ],
+          "description": "How the case started; resume = continued after engineer input or recovery"
+        },
+        "status": {
+          "type": "object",
+          "required": [
+            "step",
+            "conditional_key",
+            "handoff",
+            "warnings"
+          ],
+          "properties": {
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "description": "Last step that produced output (1-8)"
+            },
+            "conditional_key": {
+              "type": "string",
+              "enum": [
+                "CONTINUE",
+                "HANDOFF",
+                "STOP",
+                "NEXT_CHECK",
+                "WAIT_ENGINEER",
+                "COLLECTION_COMPLETE",
+                "RCA_AGENT",
+                "RCA_SKIP",
+                "DONE"
+              ],
+              "description": "Mirror of the top-level conditional_key"
+            },
+            "handoff": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "reason",
+                "step",
+                "detail"
+              ],
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "description": "Value from registry.vocab.handoff_reason"
+                },
+                "step": {
+                  "type": "integer",
+                  "description": "Step that stopped"
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Masked detail"
+                }
+              },
+              "additionalProperties": false
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Warning"
+              },
+              "description": "Case-level warning codes"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Run status"
+        },
+        "incident_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/incident_context"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 1 section (null until produced)"
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/resource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 2 section (null until produced)"
+        },
+        "triage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/triage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 3 section (null until produced)"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/plan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 4 section (null until produced)"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 5 section (null until produced)"
+        },
+        "restoration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/restoration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 5 section (null until produced)"
+        },
+        "consolidated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/consolidated"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 6 section (null until produced)"
+        },
+        "rca": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rca"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 7 section (null until produced)"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Step 8 section (null until produced)"
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "op",
+              "mode",
+              "at",
+              "ok",
+              "ref",
+              "fields"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "restoration_note",
+                  "evidence_note",
+                  "engineer_request",
+                  "rca_note",
+                  "handoff_note",
+                  "feedback_ack"
+                ],
+                "description": "Operation"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "LIVE",
+                  "SHADOW",
+                  "SKIPPED"
+                ],
+                "description": "Mode"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time"
+              },
+              "ok": {
+                "type": "boolean",
+                "description": "Succeeded"
+              },
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Recommendation id or null"
+              },
+              "fields": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": true,
+                "description": "Fields set"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "ServiceNow write log"
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "step",
+              "tool",
+              "at",
+              "ms",
+              "key"
+            ],
+            "properties": {
+              "step": {
+                "type": "integer",
+                "description": "Step"
+              },
+              "tool": {
+                "type": "string",
+                "description": "Component"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Start"
+              },
+              "ms": {
+                "type": "integer",
+                "description": "Duration"
+              },
+              "key": {
+                "type": "string",
+                "enum": [
+                  "CONTINUE",
+                  "HANDOFF",
+                  "STOP",
+                  "NEXT_CHECK",
+                  "WAIT_ENGINEER",
+                  "COLLECTION_COMPLETE",
+                  "RCA_AGENT",
+                  "RCA_SKIP",
+                  "DONE"
+                ],
+                "description": "Outcome"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Execution trace"
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          },
+          "description": "Use-case extension blocks keyed by namespace, e.g. ext.hpc. Free content; promoted into the core schema when stable."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Diagnostic case envelope passed between all flow nodes"
+    },
+    "flow_tool_response": {
+      "type": "object",
+      "required": [
+        "conditional_key",
+        "summary",
+        "diagnostic_case"
+      ],
+      "properties": {
+        "conditional_key": {
+          "type": "string",
+          "enum": [
+            "CONTINUE",
+            "HANDOFF",
+            "STOP",
+            "NEXT_CHECK",
+            "WAIT_ENGINEER",
+            "COLLECTION_COMPLETE",
+            "RCA_AGENT",
+            "RCA_SKIP",
+            "DONE"
+          ],
+          "description": "Branch key for the next condition node"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-line summary"
+        },
+        "diagnostic_case": {
+          "$ref": "#/$defs/diagnostic_case",
+          "description": "Full case"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Response of every flow tool"
+    },
+    "collector_response": {
+      "type": "object",
+      "required": [
+        "collector",
+        "operation",
+        "status",
+        "summary",
+        "facts",
+        "observations",
+        "refs",
+        "duration_ms",
+        "error"
+      ],
+      "properties": {
+        "collector": {
+          "type": "string",
+          "description": "Collector tool name"
+        },
+        "operation": {
+          "type": "string",
+          "description": "Operation"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "COLLECTED",
+            "EMPTY",
+            "FAILED"
+          ],
+          "description": "Result"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-line masked summary"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean"
+              ]
+            }
+          },
+          "description": "Normalised facts; keys from registry.facts"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ts",
+              "text"
+            ],
+            "properties": {
+              "ts": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time of the line, if known"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "Masked text, max 500 chars"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Timestamped text lines (max 50)"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Reference"
+          },
+          "description": "Source references"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "description": "Duration"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Response of every collector tool (T06-T09 and new collectors). The orchestrator assigns evidence and observation ids"
+    },
+    "rca_input": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "problem_statement",
+        "track",
+        "sop",
+        "restoration",
+        "evidence",
+        "signatures",
+        "timeline",
+        "hints",
+        "gaps",
+        "guidance"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "description": "Case id"
+        },
+        "problem_statement": {
+          "type": "object",
+          "required": [
+            "summary",
+            "symptom",
+            "resource",
+            "service",
+            "started_at",
+            "source",
+            "alert_id",
+            "track_mode"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "One-line problem statement"
+            },
+            "symptom": {
+              "type": "string",
+              "description": "Symptom code"
+            },
+            "resource": {
+              "type": "string",
+              "description": "Impacted resource name"
+            },
+            "service": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Impacted service"
+            },
+            "started_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+              "description": "Alert start"
+            },
+            "source": {
+              "type": "string",
+              "description": "Alert source"
+            },
+            "alert_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Alert id"
+            },
+            "track_mode": {
+              "type": "string",
+              "enum": [
+                "RESTORATION_AND_INVESTIGATION",
+                "INVESTIGATION_ONLY"
+              ],
+              "description": "Track mode"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Sent to the LLM with the evidence"
+        },
+        "track": {
+          "type": "object",
+          "required": [
+            "mode",
+            "service_impact"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "RESTORATION_AND_INVESTIGATION",
+                "INVESTIGATION_ONLY"
+              ],
+              "description": "Track mode"
+            },
+            "service_impact": {
+              "type": "string",
+              "enum": [
+                "DOWN",
+                "DEGRADED",
+                "NONE",
+                "UNKNOWN"
+              ],
+              "description": "Service impact"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sop": {
+          "type": "object",
+          "required": [
+            "sop_id",
+            "title"
+          ],
+          "properties": {
+            "sop_id": {
+              "type": "string",
+              "description": "SoP id"
+            },
+            "title": {
+              "type": "string",
+              "description": "Title"
+            }
+          },
+          "additionalProperties": false
+        },
+        "restoration": {
+          "type": "object",
+          "required": [
+            "classification",
+            "recommendations"
+          ],
+          "properties": {
+            "classification": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Current classification"
+            },
+            "recommendations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "action",
+                  "status",
+                  "evidence"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Id"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "Action"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "CURRENT / SUPERSEDED"
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "description": "Id"
+                    },
+                    "description": "Ids"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "Posted advice"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Restoration advice already posted; the LLM assesses it but does not add restoration actions"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "step",
+              "collector",
+              "status",
+              "summary",
+              "facts",
+              "observations"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Evidence id"
+              },
+              "step": {
+                "type": "string",
+                "description": "SoP step"
+              },
+              "collector": {
+                "type": "string",
+                "description": "Collector"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "COLLECTED",
+                  "EMPTY",
+                  "FAILED",
+                  "TIMEOUT",
+                  "SKIPPED"
+                ],
+                "description": "Status"
+              },
+              "summary": {
+                "type": "string",
+                "description": "Summary"
+              },
+              "facts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "integer",
+                      "boolean"
+                    ]
+                  }
+                },
+                "description": "Facts"
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "ts",
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Observation id"
+                    },
+                    "ts": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                      "description": "Time"
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Text"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "Observations with ids"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Condensed collector results in execution order"
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "signature_id",
+              "fact",
+              "evidence"
+            ],
+            "properties": {
+              "signature_id": {
+                "type": "string",
+                "description": "Id"
+              },
+              "fact": {
+                "type": "string",
+                "description": "Fact"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Id"
+                },
+                "description": "Ids"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Fired keyword signatures"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ts",
+              "evidence",
+              "source",
+              "event"
+            ],
+            "properties": {
+              "ts": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+                "description": "Time"
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^E\\d{2,3}(\\.\\d+)?$",
+                "description": "Evidence or observation id; null for events from the incident itself"
+              },
+              "source": {
+                "type": "string",
+                "description": "Collector short name"
+              },
+              "event": {
+                "type": "string",
+                "description": "What happened"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Observations with timestamps, sorted by time"
+        },
+        "hints": {
+          "type": "object",
+          "required": [
+            "changes",
+            "related_incidents",
+            "vendor_root_cause"
+          ],
+          "properties": {
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Change"
+              },
+              "description": "Change numbers in the window"
+            },
+            "related_incidents": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Incident"
+              },
+              "description": "Related incident numbers"
+            },
+            "vendor_root_cause": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Monitoring vendor's own root-cause hint, informational"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Correlation hints"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check_id",
+              "reason"
+            ],
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "description": "Check id"
+              },
+              "reason": {
+                "type": "string",
+                "description": "FAILED, TIMEOUT, NOT_RUN, DEFERRED_UNTIL_NODE_REACHABLE ..."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Checks that gave no usable evidence"
+        },
+        "guidance": {
+          "type": "object",
+          "required": [
+            "correlation",
+            "confidence_rules",
+            "output_order"
+          ],
+          "properties": {
+            "correlation": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Rule"
+              },
+              "description": "SoP correlation guidance"
+            },
+            "confidence_rules": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "HIGH / MEDIUM / LOW definitions from the SoP"
+            },
+            "output_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Section"
+              },
+              "description": "SoP output order"
+            }
+          },
+          "additionalProperties": false,
+          "description": "SoP rules the LLM must follow"
+        }
+      },
+      "additionalProperties": false,
+      "description": "What the RCA agent receives: problem statement plus the consolidated output of every collector"
+    }
+  }
+}

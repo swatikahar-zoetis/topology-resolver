@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+/cmdb_ci_server.csv
+/input_tool*.json
+/output*.json
+/environment.json
+/meta-tooldata.json
+CODE_EXECUTION/data/*.xlsx
